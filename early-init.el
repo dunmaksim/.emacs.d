@@ -5,16 +5,6 @@
 
 ;;; Code:
 
-
-;; Кастомные настройки загрузим сразу же, чтобы потом переопределить
-(require 'custom)
-(setopt custom-file
-  (expand-file-name
-    (convert-standard-filename "custom.el")
-    user-emacs-directory)) ;; Файл для сохранения пользовательских настроек, сделанных в customize.
-(when (file-exists-p custom-file)
-  (load custom-file))
-
 ;; Меню не нужно
 (setopt menu-bar-mode nil)
 
@@ -39,6 +29,7 @@
      ("nongnu" . 1))
   package-native-compile t ;; Компиляция пакетов в нативный код при установке
   package-vc-register-as-project nil)
+(package-initialize)
 
 
 ;; Всякое разное

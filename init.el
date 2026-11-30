@@ -10,6 +10,16 @@
 ;;; По этой же причине здесь нет ничего, что могло бы сломаться.
 
 
+;; Кастомные настройки загрузим сразу же, чтобы потом переопределить
+(require 'custom)
+(setopt custom-file
+  (expand-file-name
+    (convert-standard-filename "custom.el")
+    user-emacs-directory)) ;; Файл для сохранения пользовательских настроек, сделанных в customize.
+(when (file-exists-p custom-file)
+  (load custom-file))
+
+
 (defconst init-el-font-height 180 "Размер шрифта в типографских пунктах.")
 
 (set-face-attribute 'default nil :height 180) ;; Размер шрифта в типографских пунктах
@@ -761,17 +771,6 @@ FRAME — название настраиваемого фрейма."
   (recentf-max-saved-items 100 "Помнить последние 100 файлов")
   :config
   (recentf-mode t))
-
-
-;; 📦 RAINBOW-MODE
-;; https://elpa.gnu.org/packages/rainbow-mode.html
-;; Подсветка цветов в буфере.
-;; TODO: выяснить чем это лучше `colorful-mode', помимо рейтинга в GNU ELPA
-(use-package rainbow-mode
-  :pin gnu
-  :ensure t
-  :hook
-  (css-base-mode . rainbow-mode))
 
 
 ;; 📦 REPEAT-MODE
@@ -1732,6 +1731,31 @@ FRAME — название настраиваемого фрейма."
   :hook
   (prog-mode . rainbow-delimiters-mode)
   (text-mode . rainbow-delimiters-mode))
+
+
+;; 📦 RAINBOW-MODE
+;; https://elpa.gnu.org/packages/rainbow-mode.html
+;; Подсветка цветов в буфере.
+;; TODO: выяснить чем это лучше `colorful-mode', помимо рейтинга в GNU ELPA
+(use-package rainbow-mode
+  :pin gnu
+  :ensure t
+  :hook
+  (css-base-mode . rainbow-mode))
+
+
+;; 📦 REFORMAT
+;; https://github.com/purcell/emacs-reformatter
+;; Форматирование буферов с помощь специальных команд
+(use-package reformatter
+  :pin nongnu
+  :ensure t
+  :config
+  (reformatter-define sh-format
+    :program "shfmt")
+  (reformatter-define sql-format
+    :program "pg_format"
+    :args '("-")))
 
 
 ;; 📦 RUSSIAN-TECHWRITER

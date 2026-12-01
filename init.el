@@ -1705,6 +1705,16 @@ FRAME — название настраиваемого фрейма."
   :defer t)
 
 
+;; 📦 PROJECTILE
+;; https://projectile.mx/
+;; Улучшенный Project
+(use-package projectile
+  :ensure t
+  :config (projectile-mode t)
+  :bind (:map projectile-mode-map
+          ("C-c p" . projectile-command-map)))
+
+
 ;; 📦 PULSAR
 ;; Вспыхивание строки, к которой переместился курсор
 ;; https://github.com/protesilaos/pulsar

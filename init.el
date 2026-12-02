@@ -109,7 +109,6 @@ FRAME — название настраиваемого фрейма."
   read-buffer-completion-ignore-case t              ;; Игнорировать регистр при вводе названия буфера
   read-extended-command-predicate #'command-completion-default-include-p ;; Скрыть команды, которые нельзя выполнить в буфере
   read-file-name-completion-ignore-case t           ;; Игнорировать регистр при вводе имён файлов
-  read-process-output-max (* 65536 4)               ;; Увеличим чанк чтения для LSP в 4 раза
   redisplay-skip-fontification-on-input t           ;; Не обновлять буфер, если происходит ввод
   sentence-end-double-space nil                     ;; Устаревшее требование
   standard-indent 4                                 ;; Отступ по умолчанию
@@ -131,8 +130,8 @@ FRAME — название настраиваемого фрейма."
 (add-hook 'after-init-hook 'init-el-kill-scratch)
 (add-hook 'server-after-make-frame-hook 'init-el-kill-scratch)
 
-;; Восстановим значение памяти для сборщика мусора
-(add-hook 'after-init-hook (lambda ()(setopt gc-cons-threshold 800000)))
+;; Уменьшим значение для сборщика мусора
+(add-hook 'after-init-hook (lambda () (setopt gc-cons-threshold (* 800000 10))))
 
 
 ;; Изменим некоторые привязки клавиш по умолчанию

@@ -1410,9 +1410,15 @@ FRAME — название настраиваемого фрейма."
 (use-package diff-hl
   :pin gnu
   :ensure t
+  :demand t
   :custom (diff-hl-update-async t "Асинхронное обновление состояния.")
-  :config (global-diff-hl-mode t)
-  :hook (dired-mode . diff-hl-dired-mode))
+  :config
+  (global-diff-hl-mode t)
+  (diff-hl-flydiff-mode t) ;; Обновлять маркеры автоматически
+  :hook
+  (dired-mode . diff-hl-dired-mode)
+  (magit-pre-refresh . diff-hl-magit-pre-refresh)
+  (magit-post-refresh . diff-hl-magit-post-refresh))
 
 
 ;; 📦 DORIC-THEMES

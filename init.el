@@ -20,7 +20,9 @@
   (load custom-file))
 
 
-(defconst init-el-font-height 180 "Размер шрифта в типографских пунктах.")
+(when (fboundp 'tooltip-mode)
+  (setopt tooltip-mode nil)) ;; Вывод подсказок в графической среде не нужен
+
 
 (set-face-attribute 'default nil :height 180) ;; Размер шрифта в типографских пунктах
 
@@ -33,7 +35,6 @@
     "DejaVu Sans Mono"
     "Source Code Pro"
     "Consolas"))
-
 
 (defun init-el-set-fonts (&optional frame)
   "Настройки для работы Emacs в графическом режиме.
@@ -150,14 +151,36 @@ FRAME — название настраиваемого фрейма."
 (keymap-global-set "C-x C-8" 'insert-char)
 
 ;; Вставка длинного тире по нажатию [C-x 8 d] (dash)
-(keymap-global-set "C-x 8 d" (lambda() (interactive) (insert "—")))
+(keymap-global-set "C-x 8 d" (lambda () (interactive) (insert "—")))
 
 
-;; Проверим наличие списка пакетов. Если его нет, то обновим.
+;; Настройка источников пакетов и компиляции
 (require 'package)
+(add-to-list 'package-archives '("gnu" . "https://elpa.gnu.org/packages/") t)
+(add-to-list 'package-archives '("nongnu" . "https://elpa.nongnu.org/nongnu/") t)
+(setopt
+  package-archive-priorities '(("gnu" . 2)  ;; Приоритеты архивов: чем выше, тем лучше.
+                               ("nongnu" . 1))
+  package-native-compile t ;; Компиляция пакетов в нативный код при установке
+  package-vc-register-as-project nil) ;; Если пакет установлен через VC, не надо добавлять его в проекты
+(package-initialize)
+
+
 (unless package-archive-contents
   (with-demoted-errors "Ошибка обновления списка пакетов: %s."
     (package-refresh-contents)))
+
+
+(defun init-el-upgrade-builtin-package (package)
+  "Обновление встроенного пакета PACKAGE."
+  (message "Package %s" package)
+  (when (and
+          (package-built-in-p package)
+          (alist-get package package-alist))
+    (message "Obsolete builtin package %s" package)
+    (with-demoted-errors "Ошибка обновления встроенного пакета %S:"
+      (message "Update obsolete package %s" package)
+      (package-upgrade package))))
 
 
 ;; Проверяем наличие пакета `use-package'.
@@ -166,10 +189,12 @@ FRAME — название настраиваемого фрейма."
   (with-demoted-errors "Ошибка установки `use-package': %s"
     (package-install 'use-package t)))
 
-;; Если `use-package' встроенный, обновим из архива GNU ELPA.
-(unless (alist-get 'use-package package-alist)
-  (with-demoted-errors "Ошибка обновления `use-package': %s"
-    (package-upgrade 'use-package)))
+(init-el-upgrade-builtin-package 'use-package)
+
+;; ;; Если `use-package' встроенный, обновим из архива GNU ELPA.
+;; (unless (alist-get 'use-package package-alist)
+;;   (with-demoted-errors "Ошибка обновления `use-package': %s"
+;;     (package-upgrade 'use-package)))
 
 (require 'use-package)
 
@@ -255,11 +280,11 @@ FRAME — название настраиваемого фрейма."
   (compilation-scroll-output 'first-error "Остановимся на первой ошибке."))
 
 
-;; 📦 COMPLETION-PREVIEW
-;; Встроенный пакет, показывающий вариант автозавершения прямо в строке
-(when (package-installed-p 'completion-preview) ;; В старых версиях этого пакета ещё нет
-  (use-package completion-preview
-    :config (global-completion-preview-mode t)))
+;; ;; 📦 COMPLETION-PREVIEW
+;; ;; Встроенный пакет, показывающий вариант автозавершения прямо в строке
+;; (when (package-installed-p 'completion-preview) ;; В старых версиях этого пакета ещё нет
+;;   (use-package completion-preview
+;;     :config (global-completion-preview-mode t)))
 
 
 ;; 📦 CONF-MODE
@@ -488,7 +513,9 @@ FRAME — название настраиваемого фрейма."
     ("C-x o" . next-window-any-frame)
     ("M-O" . previous-window-any-frame)
     ("M-o" . next-window-any-frame))
-  :config (undelete-frame-mode t))
+  :config
+  (undelete-frame-mode t)  ;; Разрешаем отменять закрытие фреймов
+  (window-divider-mode t)) ;; Разделитель между окнами
 
 
 ;; 📦 GO-TS-MODE
@@ -614,13 +641,13 @@ FRAME — название настраиваемого фрейма."
   (ibuffer-show-empty-filter-groups nil) ;; Не показывать пустые группы
   :hook
   (ibuffer-mode . ibuffer-auto-mode)
-  (ibuffer-mode . (lambda ()(ibuffer-switch-to-saved-filter-groups "default"))))
+  (ibuffer-mode . (lambda () (ibuffer-switch-to-saved-filter-groups "default"))))
 
 
 ;; 📦 IMENU
 (use-package imenu
   :custom
-  (imenu-auto-rescan t))
+  (imenu-auto-rescan t)) ;; Всегда пересканировать буферы для обнаружения новых элементов
 
 
 ;; 📦 JAVA
@@ -653,7 +680,8 @@ FRAME — название настраиваемого фрейма."
 ;; 📦 JSON-TS-MODE
 ;; Встроенный пакет для работы с JSON через TreeSitter
 (use-package json-ts-mode
-  :defer t)
+  :defer t
+  :mode ("\\.json" . json-ts-mode))
 
 
 ;; 📦 MAKEFILE
@@ -855,11 +883,6 @@ FRAME — название настраиваемого фрейма."
 ;; Встроенный пакет.
 ;; Разные настройки управления элементарным редактированием текста.
 (use-package simple
-  :init
-  ;; Создадим каталог для файлов автосохранения
-  (let ((saves-dir (expand-file-name "saves" user-emacs-directory)))
-    (unless (file-directory-p saves-dir)
-      (make-directory saves-dir)))
   :custom
   (backward-delete-char-untabify-method 'hungry "Удалять все символы выравнивания при нажатии [Backspace]")
   (blink-matching-paren t "Мигать, когда скобки парные")
@@ -1277,14 +1300,9 @@ FRAME — название настраиваемого фрейма."
 (use-package cape
   :pin gnu
   :ensure t
-  :custom
-  ;; TODO: добавить код, определяющий наличие словарей.
-  (cape-dict-file '("/usr/share/hunspell/en_US.dic"
-                    "/usr/share/hunspell/ru_RU.dic") "Словари для CAPE.")
   :init
   (add-to-list 'completion-at-point-functions #'cape-dabbrev)
   (add-to-list 'completion-at-point-functions #'cape-file)
-  (add-to-list 'completion-at-point-functions #'cape-dict)
   (add-to-list 'completion-at-point-functions #'cape-elisp-block))
 
 
@@ -1528,23 +1546,18 @@ FRAME — название настраиваемого фрейма."
   :hook
   (conf-mode . flycheck-mode)
   (css-base-mode . flycheck-mode)
-  (dockerfile-ts-mode . flycheck-mode)
   (haml-mode . flycheck-mode)
   (js-base-mode . flycheck-mode)
   (json-ts-mode . flycheck-mode)
   (lisp-data-mode . flycheck-mode)
   (makefile-mode . flycheck-mode)
   (nxml-mode . flycheck-mode)
-  (python-base-mode . flycheck-mode)
   (rst-mode . flycheck-mode)
-  (ruby-base-mode . flycheck-mode)
-  (rust-mode . flycheck-mode)
   (sgml-mode . flycheck-mode)
   (sh-base-mode . flycheck-mode)
   (sql-mode . flycheck-mode)
   (tex-mode . flycheck-mode)
-  (typescript-ts-base-mode . flycheck-mode)
-  (yaml-ts-mode . flycheck-mode))
+  (typescript-ts-base-mode . flycheck-mode))
 
 
 ;; 📦 INDENT-BARS
@@ -1595,7 +1608,7 @@ FRAME — название настраиваемого фрейма."
   (rst-mode . jinx-mode)
   (tex-mode . jinx-mode)
   :bind
-  (:map global-map
+  (:map jinx-mode-map
     ("M-$" . jinx-correct)
     ("C-M-$" . jinx-languages)
     ("M-n" . jinx-next)

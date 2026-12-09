@@ -4,12 +4,6 @@
 
 ;;; Code:
 
-;;; Здесь находятся настройки базовой функциональности Emacs.
-;;; Даже если будут какие-то проблемы со сторонними пакетами, этот код всё
-;;; равно будет выполнен.
-;;; По этой же причине здесь нет ничего, что могло бы сломаться.
-
-
 ;; Кастомные настройки загрузим сразу же, чтобы потом переопределить
 (require 'custom)
 (setopt custom-file
@@ -37,7 +31,7 @@
     "Consolas"))
 
 (defun init-el-set-fonts (&optional frame)
-  "Настройки для работы Emacs в графическом режиме.
+  "Настройки шрифта для графического режима.
 FRAME — название настраиваемого фрейма."
   (when (display-graphic-p frame)
     (let* ((font-families (font-family-list))
@@ -97,6 +91,7 @@ FRAME — название настраиваемого фрейма."
   cursor-type 'bar                                  ;; Курсор в виде вертикальной черты
   default-input-method "russian-computer"           ;; Метод ввода по умолчанию
   default-transient-input-method "russian-computer" ;; Временный метод ввода
+  delete-auto-save-files t                          ;; Удалять файлы автосохранения автоматически
   delete-by-moving-to-trash t                       ;; Удалять файлы в Корзину
   highlight-nonselected-windows nil                 ;; Не подсвечивать неактивные окна
   inhibit-compacting-font-caches t                  ;; Не сжимать шрифты в памяти
@@ -145,7 +140,6 @@ FRAME — название настраиваемого фрейма."
 ;; Отключим Ctrl+PgUp и Ctrl+PgDn
 (keymap-global-unset "C-<next>")
 (keymap-global-unset "C-<prior>")
-
 
 ;; Включим вставку знаков через C-x C-8.
 (keymap-global-set "C-x C-8" 'insert-char)
@@ -1202,7 +1196,6 @@ FRAME — название настраиваемого фрейма."
 ;; 📦 XREF
 ;; Встроенный пакет, который просто обновим из GNU ELPA
 (use-package xref
-  :pin gnu
   :init
   (unless (alist-get 'xref package-alist)
     (with-demoted-errors "Ошибка обновления `xref': %s"
@@ -1416,9 +1409,7 @@ FRAME — название настраиваемого фрейма."
   (global-diff-hl-mode t)
   (diff-hl-flydiff-mode t) ;; Обновлять маркеры автоматически
   :hook
-  (dired-mode . diff-hl-dired-mode)
-  (magit-pre-refresh . diff-hl-magit-pre-refresh)
-  (magit-post-refresh . diff-hl-magit-post-refresh))
+  (dired-mode . diff-hl-dired-mode))
 
 
 ;; 📦 DORIC-THEMES

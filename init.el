@@ -1299,23 +1299,6 @@ FRAME — название настраиваемого фрейма."
   (add-to-list 'completion-at-point-functions #'cape-elisp-block))
 
 
-;; 📦 CATPPUCCIN-THEME
-;; https://github.com/catppuccin/emacs
-;; Набор тем
-(use-package catppuccin-theme
-  :vc
-  (
-    :url "https://github.com/catppuccin/emacs.git"
-    :rev :newest)
-  :custom
-  ;; Возможные значения:
-  ;; latte — светлая
-  ;; frappe — темнее
-  ;; macchiato — тёмная
-  ;; mocha — самая тёмная
-  (catppuccin-flavor 'mocha))
-
-
 ;; 📦 COLORFUL-MODE
 ;; https://github.com/DevelopmentCool2449/colorful-mode
 ;; Отображение цветов прямо в буфере. Наследник `raibow-mode.el'.

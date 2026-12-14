@@ -165,30 +165,18 @@ FRAME — название настраиваемого фрейма."
     (package-refresh-contents)))
 
 
-(defun init-el-upgrade-builtin-package (package)
-  "Обновление встроенного пакета PACKAGE."
-  (message "Package %s" package)
-  (when (and
-          (package-built-in-p package)
-          (alist-get package package-alist))
-    (message "Obsolete builtin package %s" package)
-    (with-demoted-errors "Ошибка обновления встроенного пакета %S:"
-      (message "Update obsolete package %s" package)
-      (package-upgrade package))))
-
-
 ;; Проверяем наличие пакета `use-package'.
 ;; В новых версиях Emacs он встроенный, но в старых его может не быть.
 (unless (package-installed-p 'use-package)
   (with-demoted-errors "Ошибка установки `use-package': %s"
     (package-install 'use-package t)))
 
-(init-el-upgrade-builtin-package 'use-package)
 
-;; ;; Если `use-package' встроенный, обновим из архива GNU ELPA.
-;; (unless (alist-get 'use-package package-alist)
-;;   (with-demoted-errors "Ошибка обновления `use-package': %s"
-;;     (package-upgrade 'use-package)))
+;; Если пакет встроенный, обновим его
+(unless (alist-get 'use-package package-alist)
+  (with-demoted-errors "Ошибка обновления `use-package': %s"
+    (package-upgrade 'use-package)))
+
 
 (require 'use-package)
 
@@ -207,9 +195,9 @@ FRAME — название настраиваемого фрейма."
 ;; определённой последовательности символов заменяются на другую.
 (use-package abbrev
   :hook
-  (asciidoc-ts-mode . abbrev-mode)
-  (markdown-mode . abbrev-mode)
-  (rst-mode . abbrev-mode))
+  ((asciidoc-ts-mode
+    markdown-mode
+    rst-mode) . abbrev-mode))
 
 
 ;; 📦 ANSI-COLOR
@@ -274,11 +262,11 @@ FRAME — название настраиваемого фрейма."
   (compilation-scroll-output 'first-error "Остановимся на первой ошибке."))
 
 
-;; ;; 📦 COMPLETION-PREVIEW
-;; ;; Встроенный пакет, показывающий вариант автозавершения прямо в строке
-;; (when (package-installed-p 'completion-preview) ;; В старых версиях этого пакета ещё нет
-;;   (use-package completion-preview
-;;     :config (global-completion-preview-mode t)))
+;; 📦 COMPLETION-PREVIEW
+;; Встроенный пакет, показывающий вариант автозавершения прямо в строке
+(when (package-installed-p 'completion-preview) ;; В старых версиях этого пакета ещё нет
+  (use-package completion-preview
+    :config (global-completion-preview-mode t)))
 
 
 ;; 📦 CONF-MODE

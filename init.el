@@ -1685,6 +1685,11 @@ FRAME — название настраиваемого фрейма."
   :defer t)
 
 
+;; 📦 POSFRAME
+(use-package posframe
+  :ensure t)
+
+
 ;; 📦 PROJECTILE
 ;; https://projectile.mx/
 ;; Улучшенный Project
@@ -1823,9 +1828,9 @@ FRAME — название настраиваемого фрейма."
     ("M-*" . tempel-insert))
   :custom
   (tempel-path `(,(expand-file-name "templates/asciidoc-ts.eld" user-emacs-directory)
-                  ,(expand-file-name "templates/emacs-lisp.eld" user-emacs-directory)
-                  ,(expand-file-name "templates/markdown.eld" user-emacs-directory)
-                  ,(expand-file-name "templates/rst.eld" user-emacs-directory))))
+                 ,(expand-file-name "templates/emacs-lisp.eld" user-emacs-directory)
+                 ,(expand-file-name "templates/markdown.eld" user-emacs-directory)
+                 ,(expand-file-name "templates/rst.eld" user-emacs-directory))))
 
 
 ;; 📦 TYPST-TS-MODE
@@ -1846,7 +1851,14 @@ FRAME — название настраиваемого фрейма."
   :config (vertico-mode t))
 
 
-;; VUNDO
+;; 📦 VERTICO-POSFRAME
+(use-package vertico-posframe
+  :after (posframe vertico)
+  :ensure t
+  :config (vertico-posframe-mode t))
+
+
+;; 📦 VUNDO
 ;; https://github.com/casouri/vundo
 ;; Визуализация отмен.
 ;; C-z -- запуск.

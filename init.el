@@ -320,6 +320,8 @@ FRAME — название настраиваемого фрейма."
   :custom
   (dired-auto-revert-buffer t "Обновлять содержимое при повторном переходе в каталог")
   (dired-free-space 'separate "Информация о занятом и свободном месте в отдельной строке")
+  (dired-keep-marker-copy nil "Снимать маркер после копирования файла")
+  (dired-keep-marker-rename nil "Снимать маркер после переименования файла")
   ;; Без этой настройки при каждой смене каталога Dired будет создавать новый буфер
   (dired-kill-when-opening-new-dired-buffer t "Удалять буфер при переходе в другой каталог")
   ;; Дополнительные параметры вызова команды ls
@@ -542,7 +544,6 @@ FRAME — название настраиваемого фрейма."
 
 ;; 📦 IBUFFER
 ;; Встроенный пакет для удобной работы с буферами.
-;; По нажатию F2 выводит список открытых буферов.
 (use-package ibuffer
   :custom
   (ibuffer-formats '((
@@ -570,9 +571,7 @@ FRAME — название настраиваемого фрейма."
   (ibuffer-truncate-lines nil "Не обкусывать длинные строки")
   (ibuffer-use-other-window t "Открывать буфер *Ibuffer* в отдельном окне")
   :init
-  (defalias 'list-buffers 'ibuffer "Замена стандартной функции на ibuffer.")
-  :bind
-  (:map global-map ("<f2>" . ibuffer)))
+  (defalias 'list-buffers 'ibuffer "Замена стандартной функции на ibuffer."))
 
 
 ;; 📦 IBUF-EXT

@@ -159,10 +159,16 @@ FRAME — название настраиваемого фрейма."
   package-vc-register-as-project nil) ;; Если пакет установлен через VC, не надо добавлять его в проекты
 (package-initialize)
 
-
 (unless package-archive-contents
   (with-demoted-errors "Ошибка обновления списка пакетов: %s."
     (package-refresh-contents)))
+
+
+(defun init-el-upgrade-builtin-package (package)
+  "Upgrade builtin PACKAGE."
+  (unless (alist-get package package-alist)
+    (with-demoted-errors "Ошибка обновления `%s': %s"
+      package (package-upgrade package))))
 
 
 ;; Проверяем наличие пакета `use-package'.
@@ -172,10 +178,8 @@ FRAME — название настраиваемого фрейма."
     (package-install 'use-package t)))
 
 
-;; Если пакет встроенный, обновим его
-(unless (alist-get 'use-package package-alist)
-  (with-demoted-errors "Ошибка обновления `use-package': %s"
-    (package-upgrade 'use-package)))
+;; Если `use-package' встроенный, обновим его
+(init-el-upgrade-builtin-package 'use-package)
 
 
 (require 'use-package)
@@ -249,9 +253,7 @@ FRAME — название настраиваемого фрейма."
 (use-package compat
   :pin gnu
   :init
-  (unless (alist-get 'compat package-alist)
-    (with-demoted-errors "Ошибка обновления пакета `compat': %s"
-      (package-upgrade 'compat))))
+  (init-el-upgrade-builtin-package 'compat))
 
 
 ;; 📦 COMPILE
@@ -431,6 +433,14 @@ FRAME — название настраиваемого фрейма."
   (yaml-ts-mode . init-el-electric-pair-local-mode))
 
 
+;; 📦 EXTERNAL-COMPLETION
+;; https://elpa.gnu.org/packages/external-completion.html
+;; Встроенный пакет, который мы просто обновим из GNU ELPA
+(use-package external-completion
+  :init
+  (init-el-upgrade-builtin-package 'external-completion))
+
+
 ;; 📦 FACE-REMAP
 ;; Встроенный пакет.
 ;; Отображение шрифтов в графическом режиме.
@@ -472,9 +482,7 @@ FRAME — название настраиваемого фрейма."
 (use-package flymake
   :pin gnu
   :init
-  (unless (alist-get 'flymake package-alist)
-    (with-demoted-errors "Ошибка обновления Flymake: %s"
-      (package-upgrade 'flymake)))
+  (init-el-upgrade-builtin-package 'flymake)
   :bind
   (:map emacs-lisp-mode-map
     ("M-n" . flymake-goto-next-error)
@@ -625,6 +633,14 @@ FRAME — название настраиваемого фрейма."
   (ibuffer-mode . (lambda () (ibuffer-switch-to-saved-filter-groups "default"))))
 
 
+;; 📦 IDLWAVE
+;; https://elpa.gnu.org/packages/idlwave.html
+;; Встроенный пакет, который мы просто обновим из GNU ELPA
+(use-package idlwave
+  :init
+  (init-el-upgrade-builtin-package 'idlwave))
+
+
 ;; 📦 IMENU
 (use-package imenu
   :custom
@@ -653,16 +669,14 @@ FRAME — название настраиваемого фрейма."
 (use-package jsonrpc
   :pin gnu
   :init
-  (unless (alist-get 'jsonrpc package-alist)
-    (with-demoted-errors "Ошибка обновления `json-rpc': %s"
-      (package-upgrade 'jsonrpc))))
+  (init-el-upgrade-builtin-package 'jsonrpc))
 
 
 ;; 📦 JSON-TS-MODE
 ;; Встроенный пакет для работы с JSON через TreeSitter
 (use-package json-ts-mode
   :defer t
-  :mode ("\\.json" . json-ts-mode))
+  :mode ("\\.json\\'" . json-ts-mode))
 
 
 ;; 📦 MAKEFILE
@@ -715,9 +729,7 @@ FRAME — название настраиваемого фрейма."
 (use-package peg
   :pin gnu
   :init
-  (unless (alist-get 'peg package-alist)
-    (with-demoted-errors "Ошибка обновления `peg': %s"
-      (package-upgrade 'peg))))
+  (init-el-upgrade-builtin-package 'peg))
 
 
 ;; 📦 PIXEL-SCROLL
@@ -751,9 +763,7 @@ FRAME — название настраиваемого фрейма."
 (use-package project
   :pin gnu
   :init
-  (unless (alist-get 'project package-alist)
-    (with-demoted-errors "Ошибка обновления `project': %s"
-      (package-upgrade 'project))))
+  (init-el-upgrade-builtin-package 'project))
 
 
 ;; 📦 PYTHON-MODE
@@ -761,9 +771,7 @@ FRAME — название настраиваемого фрейма."
 (use-package python
   :pin gnu
   :init
-  (unless (alist-get 'python package-alist)
-    (with-demoted-errors "Ошибка обновления `python': %s"
-      (package-upgrade 'python)))
+  (init-el-upgrade-builtin-package 'python)
   :interpreter
   ("python[0-9]" . python-mode)
   :custom
@@ -898,9 +906,7 @@ FRAME — название настраиваемого фрейма."
 (use-package svg
   :pin gnu
   :init
-  (unless (alist-get 'svg package-alist)
-    (with-demoted-errors "Ошибка обновления `svg': %s"
-      (package-upgrade 'svg))))
+  (init-el-upgrade-builtin-package 'svg))
 
 
 ;; 📦 TAB-BAR-MODE
@@ -935,9 +941,7 @@ FRAME — название настраиваемого фрейма."
 (use-package track-changes
   :pin gnu
   :init
-  (unless (alist-get 'track-changes package-alist)
-    (with-demoted-errors "Ошибка обновления `track-changes': %s"
-      (package-upgrade 'track-changes))))
+  (init-el-upgrade-builtin-package 'track-changes))
 
 
 ;; 📦 TRAMP
@@ -945,9 +949,7 @@ FRAME — название настраиваемого фрейма."
 (use-package tramp
   :pin gnu
   :init
-  (unless (alist-get 'tramp package-alist)
-    (with-demoted-errors "Ошибка обновления `tramp': %s"
-      (package-upgrade 'tramp))))
+  (init-el-upgrade-builtin-package 'tramp))
 
 
 ;; 📦 TRANSIENT
@@ -955,9 +957,7 @@ FRAME — название настраиваемого фрейма."
 (use-package transient
   :pin gnu
   :init
-  (unless (alist-get 'transient package-alist)
-    (with-demoted-errors "Ошибка обновления `transient': %s"
-      (package-upgrade 'transient))))
+  (init-el-upgrade-builtin-package 'transient))
 
 
 ;; 📦 TREESIT
@@ -1119,9 +1119,7 @@ FRAME — название настраиваемого фрейма."
 (use-package verilog-mode
   :pin gnu
   :init
-  (unless (alist-get 'verilog-mode package-alist)
-    (with-demoted-errors "Ошибка обновления `verilog-mode': %s"
-      (package-upgrade 'verilog-mode))))
+  (init-el-upgrade-builtin-package 'verilog-mode))
 
 
 ;; 📦 WHITESPACE MODE
@@ -1175,18 +1173,14 @@ FRAME — название настраиваемого фрейма."
 (use-package window-tool-bar
   :pin gnu
   :init
-  (unless (alist-get 'window-tool-bar package-alist)
-    (with-demoted-errors "Ошибка обновления `window-tool-bar': %s"
-      (package-upgrade 'window-tool-bar))))
+  (init-el-upgrade-builtin-package 'window-tool-bar))
 
 
 ;; 📦 XREF
 ;; Встроенный пакет, который просто обновим из GNU ELPA
 (use-package xref
   :init
-  (unless (alist-get 'xref package-alist)
-    (with-demoted-errors "Ошибка обновления `xref': %s"
-      (package-upgrade 'xref))))
+  (init-el-upgrade-builtin-package 'xref))
 
 
 ;; 📦 YAML-TS-MODE
@@ -1249,9 +1243,7 @@ FRAME — название настраиваемого фрейма."
   :pin gnu
   :ensure t
   :init
-  (unless (alist-get 'bind-key package-alist)
-    (with-demoted-errors "Ошибка обновления `bind-key': %s"
-      (package-upgrade 'bind-key))))
+  (init-el-upgrade-builtin-package 'bind-key))
 
 
 ;; 📦 BREADCRUMB
@@ -1416,9 +1408,7 @@ FRAME — название настраиваемого фрейма."
   :pin nongnu
   :ensure t
   :init
-  (unless (alist-get 'editorconfig package-alist)
-    (with-demoted-errors "Ошибка обновления `editorconfig': %s"
-      (package-upgrade 'editorconfig)))
+  (init-el-upgrade-builtin-package 'editorconfig)
   :config (editorconfig-mode t))
 
 
@@ -1451,9 +1441,7 @@ FRAME — название настраиваемого фрейма."
   :pin gnu
   :ensure t
   :init
-  (unless (alist-get 'eglot package-alist)
-    (with-demoted-errors "Ошибка обновления `eglot': %s"
-      (package-upgrade 'eglot)))
+  (init-el-upgrade-builtin-package 'eglot)
   :custom
   (eglot-autoshutdown t "Автоматически выключить сервер при закрытии последнего буфера")
   (eglot-events-buffer-config '(
@@ -1488,9 +1476,7 @@ FRAME — название настраиваемого фрейма."
   :pin gnu
   :ensure t
   :init
-  (unless (alist-get 'eldoc package-alist)
-    (with-demoted-errors "Ошибка обновления `eldoc-mode': %s"
-      (package-upgrade 'eldoc)))
+  (init-el-upgrade-builtin-package 'eldoc)
   :custom
   (eldoc-minor-mode-string "" "Не надо показывать ничего в строке статуса.")
   :hook
@@ -1668,9 +1654,7 @@ FRAME — название настраиваемого фрейма."
   :ensure t
   :defer t
   :init
-  (unless (alist-get 'org package-alist)
-    (with-demoted-errors "Ошибка обновления ORG: %s"
-      (package-upgrade 'org)))
+  (init-el-upgrade-builtin-package 'org)
   :custom
   (org-agenda-files '("~/Документы/Notes/")))
 
@@ -1890,9 +1874,7 @@ FRAME — название настраиваемого фрейма."
   :pin gnu
   :ensure t
   :init
-  (unless (alist-get 'which-key package-alist)
-    (with-demoted-errors "Ошибка обновления `which-key': %s"
-      (package-upgrade 'which-key)))
+  (init-el-upgrade-builtin-package 'which-key)
   :custom
   (which-key-use-C-h-commands t "Страницы which-key вместо describe-prefix-bindings.")
   (which-key-popup-type 'minibuffer "Будем показывать подсказки прямо в минибуфере")

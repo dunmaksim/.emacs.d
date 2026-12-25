@@ -1451,14 +1451,11 @@ FRAME — название настраиваемого фрейма."
     "Настройки буфера событий Eglot")
   :config
   (add-to-list 'eglot-server-programs '(dockerfile-ts-mode . ("docker-langserver" "--stdio")))
-  ;; (add-to-list 'eglot-server-programs '(markdown-mode . ("marksman")))
   (add-to-list 'eglot-server-programs '(python-base-mode . ("jedi-language-server")))
   (add-to-list 'eglot-server-programs '(ruby-base-mode . ("bundle" "exec" "solargraph" "stdio")))
-  ;; (add-to-list 'eglot-server-programs '(ruby-base-mode . ("bundle" "exec" "ruby-lsp")))
   (add-to-list 'eglot-server-programs '(yaml-ts-mode . ("yaml-language-server" "--stdio")))
   :bind
   (:map eglot-mode-map
-    ;; ("C-c C-d" . eldoc)
     ("C-c C-r" . refactor-rename)
     ("C-c C-f" . eglot-format-buffer))
   :hook

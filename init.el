@@ -488,6 +488,7 @@ FRAME — название настраиваемого фрейма."
     ("M-n" . flymake-goto-next-error)
     ("M-p" . flymake-goto-prev-error))
   :hook
+  (go-ts-mode . flymake-mode)
   (lisp-data-mode . flymake-mode))
 
 
@@ -513,7 +514,9 @@ FRAME — название настраиваемого фрейма."
 ;; 📦 GO-TS-MODE
 ;; Встроенный пакет для поддержки языка Golang
 (use-package go-ts-mode
-  :defer t)
+  :defer t
+  :mode
+  ("\\.go\\'" . go-ts-mode))
 
 
 ;; 📦 GOTO-ADDRESS-MODE
@@ -1138,6 +1141,7 @@ FRAME — название настраиваемого фрейма."
   (conf-mode . whitespace-mode)
   (css-base-mode . whitespace-mode)
   (dockerfile-ts-mode . whitespace-mode)
+  (go-ts-mode . whitespace-mode)
   (haml-mode . whitespace-mode)
   (js-base-mode . whitespace-mode)
   (json-ts-mode . whitespace-mode)

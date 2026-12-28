@@ -167,8 +167,8 @@ FRAME — название настраиваемого фрейма."
 (defun init-el-upgrade-builtin-package (package)
   "Upgrade builtin PACKAGE."
   (unless (alist-get package package-alist)
-    (with-demoted-errors "Ошибка обновления `%s': %s"
-      package (package-upgrade package))))
+    (with-demoted-errors "Ошибка обновления пакета: %s"
+      (package-upgrade package))))
 
 
 ;; Проверяем наличие пакета `use-package'.
@@ -1256,6 +1256,7 @@ FRAME — название настраиваемого фрейма."
 (use-package breadcrumb
   :pin gnu
   :ensure t
+  :functions breadcrumb-mode
   :config (breadcrumb-mode t))
 
 
@@ -1276,6 +1277,7 @@ FRAME — название настраиваемого фрейма."
 (use-package cape
   :pin gnu
   :ensure t
+  :functions cape-dabbrev cape-file cape-elisp-block
   :init
   (add-to-list 'completion-at-point-functions #'cape-dabbrev)
   (add-to-list 'completion-at-point-functions #'cape-file)
@@ -1335,6 +1337,7 @@ FRAME — название настраиваемого фрейма."
   :custom
   (corfu-auto-prefix 2 "По умолчанию — 3, это много.")
   (corfu-auto-delay 0.3 "Немного увеличим задержку, чтобы не тормозило.")
+  :functions global-corfu-mode
   :config
   (global-corfu-mode t) ;; Включим глобально
   :hook
@@ -1371,6 +1374,7 @@ FRAME — название настраиваемого фрейма."
   :ensure t
   :demand t
   :custom (diff-hl-update-async t "Асинхронное обновление состояния.")
+  :functions global-diff-hl-mode diff-hl-flydiff-mode
   :config
   (global-diff-hl-mode t)
   (diff-hl-flydiff-mode t) ;; Обновлять маркеры автоматически
@@ -1491,6 +1495,7 @@ FRAME — название настраиваемого фрейма."
 (use-package flycheck
   :pin nongnu
   :ensure t
+  :functions flycheck-next-error
   :custom
   (flycheck-check-syntax-automatically '(mode-enabled save new-line))
   (flycheck-highlighting-mode 'lines "Стиль отображения проблемных мест — вся строка")
@@ -1561,6 +1566,7 @@ FRAME — название настраиваемого фрейма."
   (markdown-mode . jinx-mode)
   (rst-mode . jinx-mode)
   (tex-mode . jinx-mode)
+  :defines jinx-mode-map
   :bind
   (:map jinx-mode-map
     ("M-$" . jinx-correct)
@@ -1603,6 +1609,7 @@ FRAME — название настраиваемого фрейма."
   (markdown-fontify-code-blocks-natively t "Подсвечивать синтаксис в примерах кода")
   (markdown-header-scaling-values '(1.0 1.0 1.0 1.0 1.0 1.0) "Все заголовки одной высоты")
   (markdown-list-indent-width 4 "Размер отступа для выравнивания вложенных списков")
+  :defines markdown-mode-map
   :bind
   (:map markdown-mode-map
     ("M-." . markdown-follow-thing-at-point)))
@@ -1679,7 +1686,9 @@ FRAME — название настраиваемого фрейма."
 ;; Улучшенный Project
 (use-package projectile
   :ensure t
+  :functions projectile-mode
   :config (projectile-mode t)
+  :defines projectile-mode-map
   :bind (:map projectile-mode-map
           ("C-c p" . projectile-command-map)))
 
@@ -1695,10 +1704,10 @@ FRAME — название настраиваемого фрейма."
   (ring-bell-function 'pulsar-pulse-line "Вместо звонка подсветить строку")
   :hook
   (next-error . pulsar-pulse-line-red)
+  :functions pulsar-global-mode
   :config
   (pulsar-global-mode t)
-  (when (fboundp 'flycheck-next-error)
-    (add-to-list 'pulsar-pulse-functions 'flycheck-next-error)))
+  (add-to-list 'pulsar-pulse-functions #'flycheck-next-error))
 
 
 ;; 📦 RAINBOW-DELIMITERS
@@ -1832,6 +1841,7 @@ FRAME — название настраиваемого фрейма."
 (use-package vertico
   :pin gnu
   :ensure t
+  :functions vertico-mode
   :config (vertico-mode t))
 
 
@@ -1839,6 +1849,7 @@ FRAME — название настраиваемого фрейма."
 (use-package vertico-posframe
   :after (posframe vertico)
   :ensure t
+  :functions vertico-posframe-mode
   :config (vertico-posframe-mode t))
 
 

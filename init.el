@@ -1738,12 +1738,19 @@ FRAME — название настраиваемого фрейма."
 (use-package reformatter
   :pin nongnu
   :ensure t
+  :functions reformatter-define
   :config
+  (reformatter-define json-format
+    :program "prettier"
+    :args (list "--stdin-filepath" (or (buffer-file-name) "input.json"))
+    :lighter " Prettier")
   (reformatter-define sh-format
-    :program "shfmt")
+    :program "shfmt"
+    :lighter "shfmt")
   (reformatter-define sql-format
     :program "pg_format"
-    :args '("-")))
+    :args '("-")
+    :lighter "pgformat"))
 
 
 ;; 📦 RUSSIAN-TECHWRITER
